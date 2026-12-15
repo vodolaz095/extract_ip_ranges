@@ -14,3 +14,28 @@ Usage of extract-ip-ranges:
   -version
     	expose version and exit
 ```
+
+
+How to whitelist IP address list by country
+==============================
+
+```shell
+# 1. Generate and copy IP ranges:
+
+sudo extract-ip-ranges --6 --country=RU --output=/etc/firewalld/ipsets/RU-6.xml
+sudo extract-ip-ranges --country=RU --output=/etc/firewalld/ipsets/RU-4.xml
+
+# 2. Reload firewalld so lists are loaded
+sudo firewall-cmd --reload
+
+# 3. Reject rules with high priority are evaluated first
+sudo firewall-cmd --permanent --zone=public --add-rich-rule='rule priority="-100" family="ipv4" service name="ssh" reject'
+sudo firewall-cmd --permanent --zone=public --add-rich-rule='rule priority="-100" family="ipv6" service name="ssh" reject'
+
+# 4. Allow rules with default priority are evaluated later
+sudo firewall-cmd --permanent --zone=public --add-rich-rule='rule family="ipv4" source ipset="RU-4" service name="ssh" accept'
+sudo firewall-cmd --permanent --zone=public --add-rich-rule='rule family="ipv6" source ipset="RU-6" service name="ssh" accept'
+
+# 5. Reload to take effect
+sudo firewall-cmd --reload
+```
