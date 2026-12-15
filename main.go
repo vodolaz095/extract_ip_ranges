@@ -33,7 +33,7 @@ func main() {
 	)
 
 	flag.StringVar(&pathToMaxMindDB, "db", "/usr/share/GeoIP/dbip-country-lite.mmdb", "path to database")
-	flag.StringVar(&country, "country", "GB", "country to extract matching IP addresses")
+	flag.StringVar(&country, "country", "GB", "ISO code of country to extract matching IP addresses' ranges")
 	flag.StringVar(&output, "output", "/dev/stdout", "file (or stdout) where to render firewalld zone file")
 	flag.BoolVar(&ver, "version", false, "expose version and exit")
 	flag.Parse()

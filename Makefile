@@ -10,7 +10,7 @@ export ver=$(majorVersion).$(minorVersion).$(patchVersion).$(gittip)-$(arch)
 
 
 clean:
-	rm build/$(app)
+	rm -f build/$(app)
 
 deps:
 	go mod download
@@ -19,6 +19,6 @@ deps:
 
 build: clean deps
 	CGO_ENABLED=0 go build -ldflags "-w -s -X main.Subversion=$(subver) -X main.Version=$(ver)" -o build/$(app) main.go
-	./build/($app) --version
+	./build/$(app) --version
 
 .PHONY: build
