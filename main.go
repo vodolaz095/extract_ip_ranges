@@ -30,11 +30,13 @@ func main() {
 		rec             record
 		err             error
 		ver             bool
+		useV6           bool
 	)
 
 	flag.StringVar(&pathToMaxMindDB, "db", "/usr/share/GeoIP/dbip-country-lite.mmdb", "path to database")
 	flag.StringVar(&country, "country", "GB", "ISO code of country to extract matching IP addresses' ranges")
 	flag.StringVar(&output, "output", "/dev/stdout", "file (or stdout) where to render firewalld zone file")
+	flag.BoolVar(&useV6, "6", false, "use only IPv6 addresses")
 	flag.BoolVar(&ver, "version", false, "expose version and exit")
 	flag.Parse()
 
@@ -57,6 +59,9 @@ func main() {
 
 	fmt.Fprintln(buf, `<?xml version="1.0" encoding="utf-8"?>`)
 	fmt.Fprintln(buf, `<ipset type="hash:net">`)
+	if useV6 {
+		fmt.Fprintln(buf, `   <option name="family" value="inet6"/>`)
+	}
 	for result := range client.Networks() {
 		if err := result.Decode(&rec); err != nil {
 			log.Printf("decode error: %v", err)
@@ -64,7 +69,13 @@ func main() {
 		}
 		// log.Printf("Result: %s. Country: %s\n", result.Prefix(), rec.Country.ISOCode)
 		if rec.Country.ISOCode == country {
-			fmt.Fprintf(buf, "   <entry>%s</entry>\n", result.Prefix())
+			if result.Prefix().Addr().Is6() && useV6 {
+				fmt.Fprintf(buf, "   <entry>%s</entry>\n", result.Prefix())
+			} else if result.Prefix().Addr().Is4() && !useV6 {
+				fmt.Fprintf(buf, "   <entry>%s</entry>\n", result.Prefix())
+			} else {
+				continue
+			}
 		}
 	}
 	fmt.Fprintln(buf, "</ipset>")
