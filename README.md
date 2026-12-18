@@ -35,14 +35,14 @@ $ go install github.com/vodolaz095/extract_ip_ranges
 ```
 
 
-How to whitelist IP address list by country
+How to whitelist address ranges by country for specific firewalld service
 ==============================
 
 ```shell
-# 1. Generate and copy IP ranges:
+# 1. Generate IP ranges:
 
-sudo extract-ip-ranges --6 --country=RU --output=/etc/firewalld/ipsets/RU-6.xml
-sudo extract-ip-ranges --country=RU --output=/etc/firewalld/ipsets/RU-4.xml
+sudo extract_ip_ranges --6 --country=RU --output=/etc/firewalld/ipsets/RU-6.xml
+sudo extract_ip_ranges --country=RU --output=/etc/firewalld/ipsets/RU-4.xml
 
 # 2. Reload firewalld so lists are loaded
 sudo firewall-cmd --reload
