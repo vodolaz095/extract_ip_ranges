@@ -55,6 +55,9 @@ func main() {
 		buf = os.Stdout
 	} else {
 		buf, err = os.OpenFile(output, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
+		if err != nil {
+			log.Fatalf("Error opening output file %s: %s", output, err)
+		}
 	}
 
 	fmt.Fprintln(buf, `<?xml version="1.0" encoding="utf-8"?>`)
